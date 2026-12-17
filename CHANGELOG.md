@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - An explicit `render` no longer fails with a 500 when `Accept` matches none of its templates (e.g. `image/png`): the HTML one is rendered
+- Likewise for an explicit `render` reached through an extension it has no template for (`/page.json`, `/page.png`)
+- `.txt` URLs no longer get a 406 or a 500 on pages without a text template: they get HTML
 
 ## [0.1.4] - 2026-12-17
 

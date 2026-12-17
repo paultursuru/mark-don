@@ -77,6 +77,8 @@ Without a format in the URL, mark-don compares the q-values of the `Accept` head
 
 - A format in the URL (`/page.md`, `/page.html`) wins over `Accept`.
 - When neither HTML nor Markdown is acceptable (e.g. `Accept: image/png`), an explicit `render` falls back to the HTML template. `respond_to` blocks and implicit renders keep Rails' `406 Not Acceptable`.
+- An explicit `render` also falls back to HTML for an extension it has no template for (`/page.json`, `/page.png`).
+- `.txt` URLs are never refused: they get HTML, unless the action has a text template or a `format.text`.
 - Files, JSON and other non-HTML responses are never converted.
 - HTML pages and their Markdown version carry `Vary: Accept`.
 - The `User-Agent` is never used to pick a format.

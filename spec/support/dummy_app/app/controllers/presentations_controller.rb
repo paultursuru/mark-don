@@ -14,6 +14,11 @@ class PresentationsController < ApplicationController
     end
   end
 
+  # Reads the body itself, whatever its Content-Type claims.
+  def webhook
+    render plain: request.raw_post
+  end
+
   def data
     respond_to do |format|
       format.html { render :show }

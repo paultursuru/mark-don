@@ -60,6 +60,36 @@ RSpec.describe 'Accept negotiation', type: :request do
     end
   end
 
+  describe 'other extensions' do
+    pages.grep_v('/articles/42').each do |path|
+      it "never fails with a 5xx nor refuses .txt on #{path}" do
+        %w[png json].each do |extension|
+          fetch "#{path}.#{extension}", '*/*'
+          expect(response.status).to be_in([200, 406]), "#{extension}: #{response.status}"
+        end
+
+        ['*/*', 'text/plain', 'text/markdown'].each do |accept|
+          fetch "#{path}.txt", accept
+          expect_representation 'text/html'
+        end
+
+        fetch "#{path}.md", 'image/png'
+        expect_representation 'text/markdown'
+      end
+    end
+
+    it 'keeps serving JSON by extension' do
+      fetch '/presentation/data.json', 'text/markdown'
+      expect(response.media_type).to eq('application/json')
+    end
+  end
+
+  it 'leaves an unreadable body to the action' do
+    post '/presentation/webhook', params: '{oops', headers: { 'CONTENT_TYPE' => 'application/json' }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to eq('{oops')
+  end
+
   describe 'other formats' do
     it 'serves JSON to a client asking for it' do
       fetch '/presentation/data', 'application/json'
