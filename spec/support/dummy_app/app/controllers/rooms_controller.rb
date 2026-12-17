@@ -6,4 +6,8 @@ class RoomsController < ApplicationController
       format.markdown
     end
   end
+
+  def photo
+    send_data "\x89PNG\r\n".b, type: 'image/png', disposition: :inline
+  end
 end

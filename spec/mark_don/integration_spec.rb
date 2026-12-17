@@ -30,6 +30,35 @@ RSpec.describe 'Markdown format', type: :request do
     end
   end
 
+  describe 'responses that are not HTML' do
+    it 'leaves a file untouched when the client accepts markdown' do
+      get '/rooms/1/photo', headers: { 'Accept' => 'text/markdown' }
+
+      expect(response.content_type).to eq('image/png')
+      expect(response.body.b).to eq("\x89PNG\r\n".b)
+    end
+  end
+
+  describe 'Vary header' do
+    let(:browser) { 'text/html,application/xhtml+xml,*/*;q=0.8' }
+
+    it 'varies on Accept for both representations of a page' do
+      ['/rooms/1', '/articles/42'].each do |path|
+        [browser, 'text/markdown'].each do |accept|
+          get path, headers: { 'Accept' => accept }
+
+          expect(response.headers['Vary'].to_s.split(', ')).to include('Accept'), "#{path} #{accept}"
+        end
+      end
+    end
+
+    it 'does not add it to a file' do
+      get '/rooms/1/photo', headers: { 'Accept' => browser }
+
+      expect(response.headers['Vary'].to_s).not_to include('Accept')
+    end
+  end
+
   describe 'markdown_render macro (controller-level)' do
     it 'returns markdown without format.markdown in respond_to' do
       get '/articles/42', headers: { 'Accept' => 'text/markdown' }

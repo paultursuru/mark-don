@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-17
+
+### Fixed
+- Only `text/html` responses are converted: a file (e.g. `send_data` of a picture) or a JSON response requested with `Accept: text/markdown` is no longer passed through the converter
+
+### Added
+- `Vary: Accept` on HTML pages and their Markdown version
+
 ## [0.1.3] - 2026-05-08
 
 ### Added
