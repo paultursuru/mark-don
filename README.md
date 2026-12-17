@@ -62,6 +62,28 @@ class RoomsController < ApplicationController
 end
 ```
 
+## Content negotiation
+
+Without a format in the URL, mark-don compares the q-values of the `Accept` header for `text/html` and `text/markdown`. For each one, the most precise range wins (`text/markdown`, then `text/*`, then `*/*`), and `q=0` means refused.
+
+| `Accept` | Response |
+|---|---|
+| `text/markdown` | Markdown |
+| `text/markdown, */*` | Markdown |
+| `text/html, text/markdown` | Markdown (tie, and Markdown is named) |
+| `text/html, text/markdown;q=0.5` | HTML |
+| `*/*`, `text/*`, browsers, no header | HTML |
+| `*/*, text/html;q=0.5` | Markdown (strictly higher q) |
+
+- A format in the URL (`/page.md`, `/page.html`) wins over `Accept`.
+- When neither HTML nor Markdown is acceptable (e.g. `Accept: image/png`), an explicit `render` falls back to the HTML template. `respond_to` blocks and implicit renders keep Rails' `406 Not Acceptable`.
+- An explicit `render` also falls back to HTML for an extension it has no template for (`/page.json`, `/page.png`).
+- `.txt` URLs are never refused: they get HTML, unless the action has a text template or a `format.text`.
+- Files, JSON and other non-HTML responses are never converted.
+- HTML pages and their Markdown version carry `Vary: Accept`.
+- The `User-Agent` is never used to pick a format.
+- `config.action_dispatch.ignore_accept_header = true` turns negotiation off.
+
 ## Output
 
 The gem converts the HTML to GitHub Flavored Markdown using [reverse_markdown](https://github.com/xijo/reverse_markdown) under the hood. By default the `<body>` content is used — the layout's `<head>` and surrounding HTML are discarded. `<script>`, `<style>`, `<meta>`, and `<link>` tags are stripped. Inline styles and unknown elements are dropped; their text content is preserved.

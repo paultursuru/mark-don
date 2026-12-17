@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+### Changed
+- The gem now negotiates `text/html` against `text/markdown` from the q-values of the `Accept` header, instead of relying on the format picked by Rails
+- `text/markdown, */*` and `text/html, text/markdown` now get Markdown
+- `text/markdown;q=0` now gets HTML
+
+### Fixed
+- An explicit `render` no longer fails with a 500 when `Accept` matches none of its templates (e.g. `image/png`): the HTML one is rendered
+- Likewise for an explicit `render` reached through an extension it has no template for (`/page.json`, `/page.png`)
+- `.txt` URLs no longer get a 406 or a 500 on pages without a text template: they get HTML
+
 ## [0.1.4] - 2026-12-17
 
 ### Fixed
@@ -39,7 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Support for `Accept: text/markdown` header and `.md` URL suffix
 - Rails 6.1+ and Ruby 3.0+ compatibility
 
-[Unreleased]: https://github.com/paultursuru/mark-don/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/paultursuru/mark-don/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/paultursuru/mark-don/compare/v0.1.4...v0.2.0
+[0.1.4]: https://github.com/paultursuru/mark-don/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/paultursuru/mark-don/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/paultursuru/mark-don/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/paultursuru/mark-don/compare/v0.1.0...v0.1.1
